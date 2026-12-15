@@ -1,6 +1,7 @@
-
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import api from "../services/api";
 
 import {
   faCarSide,
@@ -15,6 +16,51 @@ import {
 import "./About.css";
 
 function About() {
+  const [cars, setCars] = useState([]);
+  const [backgroundIndex, setBackgroundIndex] = useState(0);
+
+  // Récupérer les voitures depuis Laravel
+  useEffect(() => {
+    const fetchCars = async () => {
+      try {
+        const response = await api.get("/cars");
+
+        const carsWithImages = (response.data.data || []).filter(
+          (car) => car.image
+        );
+
+        setCars(carsWithImages.slice(0, 4));
+
+      } catch (error) {
+        console.error("Erreur de chargement des voitures:", error);
+      }
+    };
+
+    fetchCars();
+  }, []);
+
+  // URL des images
+  const apiOrigin = api.defaults.baseURL.replace(/\/api\/?$/, "");
+
+  const imageUrl = (path) => {
+    if (!path) return "";
+
+    if (path.startsWith("http")) return path;
+
+    return `${apiOrigin}/storage/${path}`;
+  };
+
+  // Changer les images chaque 2 secondes
+  useEffect(() => {
+    if (cars.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setBackgroundIndex((prev) => (prev + 1) % cars.length);
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [cars.length]);
+
   const services = [
     {
       icon: faCarSide,
@@ -42,26 +88,52 @@ function About() {
     <main className="about-page">
 
       {/* HERO */}
-      <section className="about-hero">
-        <div className="about-hero-content">
-          <span className="about-label">À PROPOS DE NOUS</span>
+    {/* HERO */}
+<section className="about-hero">
 
-          <h1>
-            Découvrez <span>SOUSS CARS</span>
-          </h1>
+  {/* BACKGROUND SLIDESHOW */}
+  <div className="about-bg-slideshow">
 
-          <p>
-            Votre partenaire de confiance pour découvrir Agadir
-            et profiter d'une expérience de location simple,
-            confortable et accessible.
-          </p>
+    {cars.map((car, index) => (
+      <div
+        key={car.id}
+        className={`about-bg-image ${
+          index === backgroundIndex ? "active" : ""
+        }`}
+        style={{
+          backgroundImage: `url("${imageUrl(car.image)}")`
+        }}
+      />
+    ))}
 
-          <Link to="/cars" className="about-hero-btn">
-            Découvrir nos voitures
-            <FontAwesomeIcon icon={faArrowRight} />
-          </Link>
-        </div>
-      </section>
+  </div>
+
+  {/* OVERLAY */}
+  <div className="about-bg-overlay"></div>
+
+  {/* CONTENT */}
+  <div className="about-hero-content">
+
+    <span className="about-label">À PROPOS DE NOUS</span>
+
+    <h1>
+      Découvrez <span>SOUSS CARS</span>
+    </h1>
+
+    <p>
+      Votre partenaire de confiance pour découvrir Agadir
+      et profiter d'une expérience de location simple,
+      confortable et accessible.
+    </p>
+
+    <Link to="/cars" className="about-hero-btn">
+      Découvrir nos voitures
+      <FontAwesomeIcon icon={faArrowRight} />
+    </Link>
+
+  </div>
+
+</section>
 
       {/* PRESENTATION */}
       <section className="about-intro">

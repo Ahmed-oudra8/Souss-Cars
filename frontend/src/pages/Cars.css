@@ -1,0 +1,111 @@
+/* BACKGROUND SLIDESHOW */
+
+.cars-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f5f7f4;
+  min-height: 100vh;
+}
+
+.cars-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cars-page-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 70px 20px;
+}
+
+.header-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.header-bg-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.header-bg-image.active {
+  opacity: 1;
+}
+
+.header-bg-overlay {
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+}
+
+.header-content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .cars-page-header {
+    min-height: 280px;
+    padding: 50px 15px;
+  }
+}
+.cars-bg-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1s ease-in-out;
+}
+
+.cars-bg-image.active {
+  opacity: 1;
+}
+
+.cars-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 247, 244, 0.88);
+}
+
+/* Keep page content visible */
+.cars-page-header,
+.cars-catalog {
+  position: relative;
+  z-index: 1;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .cars-bg-image {
+    background-position: center;
+  }
+
+  .cars-bg-overlay {
+    background: rgba(245, 247, 244, 0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cars-bg-image {
+    transition: none;
+  }
+}

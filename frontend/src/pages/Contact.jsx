@@ -112,7 +112,7 @@ function Contact() {
 
             <div>
               <h3>Téléphone</h3>
-              <p>+212 6XX XXX XXX</p>
+              <p>+212 638 795 117</p>
             </div>
           </div>
 

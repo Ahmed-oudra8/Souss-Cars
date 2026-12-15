@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\ClientController;
-
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureClient;
 
@@ -21,13 +21,9 @@ use App\Http\Middleware\EnsureClient;
 // VOITURES
 Route::get('/cars', [CarController::class, 'index']);
 Route::get('/cars/{id}', [CarController::class, 'show']);
-
-// AUTHENTIFICATION CLIENT
+// AUTHENTIFICATION
 Route::post('/register', [ClientAuthController::class, 'register']);
-Route::post('/login', [ClientAuthController::class, 'login']);
-
-// AUTHENTIFICATION ADMIN
-Route::post('/admin/login', [AdminAuthController::class, 'login']);
+Route::post('/auth/login', [AuthController::class, 'login']);
 
 // CONTACT
 Route::post('/contact', [ContactMessageController::class, 'store']);

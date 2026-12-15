@@ -78,7 +78,7 @@ button {
 }
 
 .login-btn {
-  background: var(--dark-green);
+
   color: white;
   padding: 12px 20px;
   border-radius: 7px;
@@ -87,6 +87,7 @@ button {
 
 .login-btn:hover {
   background: var(--green);
+
 }
 
 /* HERO */
@@ -2370,7 +2371,24 @@ button {
     display: block;
   }
 }
+@media (max-width: 768px) {
 
+  .login-btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+}
 
 @media (max-width: 380px) {
   .navbar {

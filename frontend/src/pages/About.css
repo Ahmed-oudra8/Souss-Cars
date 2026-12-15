@@ -349,4 +349,45 @@
   .about-cta {
     padding: 60px 20px;
   }
+}/* HERO SECTION */
+.about-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
+
+/* BACKGROUND */
+.about-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.about-bg-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.about-bg-image.active {
+  opacity: 1;
+}
+
+/* OVERLAY */
+.about-bg-overlay {
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+}
+
+/* CONTENT */
+.about-hero-content {
+  position: relative;
+  z-index: 1;
+}
+

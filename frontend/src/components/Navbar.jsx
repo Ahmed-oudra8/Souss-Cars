@@ -3,108 +3,121 @@ import { useEffect, useState } from "react";
 import logo from "../assets/logocars.png";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
-  faCarSide,
-  faHouse,
-  faPhone,
-  faUser,
-  faCircleUser,
-  faBars,
-  faXmark,
+faCarSide,
+faHouse,
+faPhone,
+faUser,
+faCircleUser,
+faBars,
+faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 
 function Navbar() {
-  const location = useLocation();
+const location = useLocation();
 
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    Boolean(localStorage.getItem("souss_token"))
-  );
+const [isLoggedIn, setIsLoggedIn] = useState(
+Boolean(localStorage.getItem("souss_token"))
+);
 
-  const [menuOpen, setMenuOpen] = useState(false);
+const [role, setRole] = useState(
+localStorage.getItem("souss_role")
+);
 
-  const role = localStorage.getItem("souss_role");
+const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    setIsLoggedIn(Boolean(localStorage.getItem("souss_token")));
-    setMenuOpen(false);
-  }, [location.pathname]);
+useEffect(() => {
+setIsLoggedIn(Boolean(localStorage.getItem("souss_token")));
+setRole(localStorage.getItem("souss_role"));
+setMenuOpen(false);
+}, [location.pathname]);
 
-  return (
-    <nav className="navbar">
+// Masquer Navbar dans les espaces privés
+const isPrivatePage =
+location.pathname.startsWith("/admin") ||
+location.pathname.startsWith("/client");
 
-      <Link to="/" className="logo">
-        <img src={logo} alt="SOUSS CARS" />
-        <span>SOUSS</span> CARS
-      </Link>
+if (isPrivatePage) return null;
 
-      {/* Menu Desktop */}
-      <div className={`nav-links ${menuOpen ? "active" : ""}`}>
+const closeMenu = () => setMenuOpen(false);
 
-        <NavLink to="/" end>
-          <FontAwesomeIcon icon={faHouse} />
-          Accueil
-        </NavLink>
+return (
+<nav className="navbar">
 
-        <NavLink to="/cars">
-          <FontAwesomeIcon icon={faCarSide} />
-          Nos voitures
-        </NavLink>
+  {/* LOGO */}
+  <Link to="/" className="logo" onClick={closeMenu}>
+    <img src={logo} alt="SOUSS CARS" />
+    <span>
+      SOUSS<span className="logo-dark">CARS</span>
+    </span>
+  </Link>
 
-        <NavLink to="/about">
-          À propos
-        </NavLink>
+  {/* MENU */}
+  <div className={`nav-links ${menuOpen ? "active" : ""}`}>
 
-        <NavLink to="/contact">
-          <FontAwesomeIcon icon={faPhone} />
-          Contact
-        </NavLink>
+    <NavLink to="/" end onClick={closeMenu}>
+      <FontAwesomeIcon icon={faHouse} />
+      Accueil
+    </NavLink>
 
-        {isLoggedIn && role === "client" && (
-          <NavLink to="/client/dashboard">
-            <FontAwesomeIcon icon={faCircleUser} />
-            Mon espace
-          </NavLink>
-        )}
+    <NavLink to="/cars" onClick={closeMenu}>
+      <FontAwesomeIcon icon={faCarSide} />
+      Nos voitures
+    </NavLink>
 
-        {isLoggedIn && role === "admin" && (
-          <NavLink to="/admin/dashboard">
-            <FontAwesomeIcon icon={faCircleUser} />
-            Administration
-          </NavLink>
-        )}
+    <NavLink to="/about" onClick={closeMenu}>
+      À propos
+    </NavLink>
 
-        {(!isLoggedIn || location.pathname === "/") && (
-          <Link
-            to="/login"
-            className="mobile-login"
-            onClick={() => setMenuOpen(false)}
-          >
-            <FontAwesomeIcon icon={faUser} />
-            Connexion
-          </Link>
-        )}
+    <NavLink to="/contact" onClick={closeMenu}>
+      <FontAwesomeIcon icon={faPhone} />
+      Contact
+    </NavLink>
 
-      </div>
+    {/* ESPACE CLIENT */}
+    {isLoggedIn && role === "client" && (
+      <NavLink to="/client/dashboard" onClick={closeMenu}>
+        <FontAwesomeIcon icon={faCircleUser} />
+        Mon espace
+      </NavLink>
+    )}
 
-      {/* Bouton Connexion Desktop */}
-      {(!isLoggedIn || location.pathname === "/") && (
-        <Link to="/login" className="login-btn">
-          <FontAwesomeIcon icon={faUser} />
-          Connexion
-        </Link>
-      )}
+    {/* ADMINISTRATION */}
+    {isLoggedIn && role === "admin" && (
+      <NavLink to="/admin/dashboard" onClick={closeMenu}>
+        <FontAwesomeIcon icon={faCircleUser} />
+        Administration
+      </NavLink>
+    )}
 
-      {/* Bouton Menu Mobile */}
-      <button
-        className="menu-toggle"
-        onClick={() => setMenuOpen(!menuOpen)}
-        aria-label="Ouvrir le menu"
+    {/* UN SEUL BOUTON CONNEXION */}
+    {!isLoggedIn && (
+      <Link
+        to="/login"
+        className="login-btn"
+        onClick={closeMenu}
       >
-        <FontAwesomeIcon icon={menuOpen ? faXmark : faBars} />
-      </button>
+        <FontAwesomeIcon icon={faUser} />
+        Connexion
+      </Link>
+    )}
 
-    </nav>
-  );
+  </div>
+
+  {/* MENU MOBILE */}
+  <button
+    className="menu-toggle"
+    onClick={() => setMenuOpen(!menuOpen)}
+    aria-label="Ouvrir le menu"
+    aria-expanded={menuOpen}
+  >
+    <FontAwesomeIcon icon={menuOpen ? faXmark : faBars} />
+  </button>
+
+</nav>
+
+);
 }
 
 export default Navbar;

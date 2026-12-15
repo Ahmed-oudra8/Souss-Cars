@@ -67,7 +67,7 @@ function Footer() {
 
           <p>
             <FontAwesomeIcon icon={faPhone} />
-            +212 6XX XXX XXX
+            +212 63 879 5117
           </p>
 
           <p>

@@ -7,7 +7,6 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [role, setRole] = useState("client");
   const [isRegister, setIsRegister] = useState(false);
 
   const [form, setForm] = useState({
@@ -35,45 +34,40 @@ function Login() {
 
     try {
       let response;
+      let role;
 
-      if (role === "admin") {
-        response = await api.post("/admin/login", {
-          email: form.email,
-          password: form.password,
-        });
-      } else if (isRegister) {
+      if (isRegister) {
+        // Inscription Client uniquement
         response = await api.post("/register", form);
+        role = "client";
+
       } else {
-        response = await api.post("/login", {
+        // Connexion unique Client / Admin
+        response = await api.post("/auth/login", {
           email: form.email,
           password: form.password,
         });
+
+        role = response.data.role;
       }
 
       const data = response.data;
 
-      // SAVE AUTHENTICATION
+      // Sauvegarder authentification
       localStorage.setItem("souss_token", data.token);
       localStorage.setItem("souss_role", role);
+      localStorage.setItem("souss_user", JSON.stringify(data.user));
 
-      const user = role === "admin" ? data.admin : data.user;
-
-      localStorage.setItem("souss_user", JSON.stringify(user));
-
-      // REDIRECTION ADMIN
+      // Redirection selon le rôle
       if (role === "admin") {
         navigate("/admin/dashboard");
         return;
       }
 
-      // REDIRECTION CLIENT
+      // Redirection Client
       const requestedPage = location.state?.from;
 
-      if (requestedPage) {
-        navigate(requestedPage);
-      } else {
-        navigate("/client/dashboard");
-      }
+      navigate(requestedPage || "/client/dashboard");
 
     } catch (err) {
       if (err.response?.data?.errors) {
@@ -92,60 +86,37 @@ function Login() {
 
   return (
     <div className="login-page">
+
       <div className="login-container">
 
+        {/* HEADER */}
         <div className="login-header">
-          <h1>SOUSS <span>CARS</span></h1>
+          <h1>
+            SOUSS <span>CARS</span>
+          </h1>
+
           <p>Bienvenue sur votre espace</p>
         </div>
 
-        <div className="login-tabs">
-
-          <button
-            type="button"
-            className={role === "client" ? "active" : ""}
-            onClick={() => {
-              setRole("client");
-              setIsRegister(false);
-              setError("");
-            }}
-          >
-            Client
-          </button>
-
-          <button
-            type="button"
-            className={role === "admin" ? "active" : ""}
-            onClick={() => {
-              setRole("admin");
-              setIsRegister(false);
-              setError("");
-            }}
-          >
-            Administrateur
-          </button>
-
-        </div>
-
+        {/* TITLE */}
         <h2>
-          {role === "admin"
-            ? "Connexion Admin"
-            : isRegister
-            ? "Créer un compte"
-            : "Connexion Client"}
+          {isRegister ? "Créer un compte" : "Connexion"}
         </h2>
 
         <p className="login-description">
-          {role === "admin"
-            ? "Accédez à votre espace de gestion."
-            : "Connectez-vous pour réserver votre voiture."}
+          {isRegister
+            ? "Créez votre compte pour réserver votre voiture."
+            : "Connectez-vous pour accéder à votre espace."}
         </p>
 
+        {/* FORM */}
         <form onSubmit={handleSubmit}>
 
-          {role === "client" && isRegister && (
+          {isRegister && (
             <div className="form-group">
+
               <label>Nom complet</label>
+
               <input
                 type="text"
                 name="name"
@@ -154,11 +125,14 @@ function Login() {
                 onChange={handleChange}
                 required
               />
+
             </div>
           )}
 
           <div className="form-group">
+
             <label>Adresse email</label>
+
             <input
               type="email"
               name="email"
@@ -167,10 +141,13 @@ function Login() {
               onChange={handleChange}
               required
             />
+
           </div>
 
           <div className="form-group">
+
             <label>Mot de passe</label>
+
             <input
               type="password"
               name="password"
@@ -180,11 +157,14 @@ function Login() {
               required
               minLength={8}
             />
+
           </div>
 
-          {role === "client" && isRegister && (
+          {isRegister && (
             <div className="form-group">
+
               <label>Confirmer le mot de passe</label>
+
               <input
                 type="password"
                 name="password_confirmation"
@@ -193,15 +173,18 @@ function Login() {
                 onChange={handleChange}
                 required
               />
+
             </div>
           )}
 
+          {/* ERROR */}
           {error && (
             <div className="login-error">
               {error}
             </div>
           )}
 
+          {/* BUTTON */}
           <button
             type="submit"
             className="login-submit"
@@ -216,25 +199,27 @@ function Login() {
 
         </form>
 
-        {role === "client" && (
-          <div className="login-switch">
-            {isRegister
-              ? "Vous avez déjà un compte ? "
-              : "Vous n'avez pas de compte ? "}
+        {/* SWITCH REGISTER / LOGIN */}
+        <div className="login-switch">
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(!isRegister);
-                setError("");
-              }}
-            >
-              {isRegister ? "Se connecter" : "Créer un compte"}
-            </button>
-          </div>
-        )}
+          {isRegister
+            ? "Vous avez déjà un compte ? "
+            : "Vous n'avez pas de compte ? "}
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsRegister(!isRegister);
+              setError("");
+            }}
+          >
+            {isRegister ? "Se connecter" : "Créer un compte"}
+          </button>
+
+        </div>
 
       </div>
+
     </div>
   );
 }

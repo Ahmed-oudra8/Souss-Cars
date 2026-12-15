@@ -1,11 +1,10 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import api from "../services/api";
 import "./AdminCars.css";
 
 const emptyForm = {
   name: "",
-  category: "Économique",
+  category: "Citadine",
   description: "",
   price_per_day: "",
   seats: 5,
@@ -28,7 +27,9 @@ function AdminCars() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Construire l'URL de l'image
+  const formSectionRef = useRef(null);
+
+  // URL des images compatible PC et téléphone
   const imageUrl = (path) => {
     if (!path) return "";
 
@@ -36,7 +37,9 @@ function AdminCars() {
       return path;
     }
 
-    return `http://127.0.0.1:8000/storage/${path}`;
+    const apiOrigin = api.defaults.baseURL.replace(/\/api\/?$/, "");
+
+    return `${apiOrigin}/storage/${path}`;
   };
 
   // Charger les voitures
@@ -148,11 +151,9 @@ function AdminCars() {
 
       if (editingId) {
         await api.post(`/admin/cars/${editingId}`, formData);
-
         setMessage("Voiture modifiée avec succès !");
       } else {
         await api.post("/admin/cars", formData);
-
         setMessage("Voiture ajoutée avec succès !");
       }
 
@@ -167,9 +168,16 @@ function AdminCars() {
 
       const input = document.getElementById("car-image");
 
-      if (input) input.value = "";
+      if (input) {
+        input.value = "";
+      }
 
       await fetchCars();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
 
     } catch (err) {
       console.error("Erreur enregistrement :", err);
@@ -201,17 +209,19 @@ function AdminCars() {
 
     setForm({
       name: car.name || "",
-      category: car.category || "Économique",
+      category: car.category || "Citadine",
       description: car.description || "",
       price_per_day: car.price_per_day || "",
       seats: car.seats || 5,
       transmission: car.transmission || "Manuelle",
       fuel: car.fuel || "Diesel",
-      is_available: Boolean(car.is_available),
+      is_available:
+        car.is_available === true ||
+        car.is_available === 1 ||
+        car.is_available === "1",
     });
 
     setImage(null);
-
     setImagePreview(
       car.image ? imageUrl(car.image) : ""
     );
@@ -221,12 +231,17 @@ function AdminCars() {
 
     const input = document.getElementById("car-image");
 
-    if (input) input.value = "";
+    if (input) {
+      input.value = "";
+    }
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    // Remonter automatiquement vers le formulaire
+    setTimeout(() => {
+      formSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
   };
 
   // Supprimer une voiture
@@ -275,7 +290,10 @@ function AdminCars() {
       <div className="admin-container">
 
         {/* FORMULAIRE */}
-        <section className="admin-form-section">
+        <section
+          className="admin-form-section"
+          ref={formSectionRef}
+        >
 
           <h2>
             {editingId
@@ -325,11 +343,12 @@ function AdminCars() {
                   value={form.category}
                   onChange={handleChange}
                 >
-                  <option>Économique</option>
                   <option>Citadine</option>
+                  <option>Économique</option>
                   <option>Berline</option>
                   <option>Familiale</option>
                   <option>SUV</option>
+                  <option>Utilitaire</option>
                 </select>
               </div>
 
@@ -402,6 +421,7 @@ function AdminCars() {
                 value={form.description}
                 onChange={handleChange}
                 rows="3"
+                placeholder="Description de la voiture..."
               />
             </div>
 
@@ -419,17 +439,22 @@ function AdminCars() {
 
               <small>
                 Formats JPG, PNG ou WEBP — maximum 5 Mo.
+                {editingId && !image &&
+                  " Laissez vide pour conserver l'image actuelle."}
               </small>
 
-              {/* Aperçu de l'image */}
               {imagePreview && (
                 <div className="admin-image-preview">
 
-                  <span>Aperçu de la photo</span>
+                  <span>
+                    {editingId && !image
+                      ? "Photo actuelle"
+                      : "Aperçu de la photo"}
+                  </span>
 
                   <img
                     src={imagePreview}
-                    alt="Aperçu de la voiture"
+                    alt="Voiture"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
@@ -441,20 +466,18 @@ function AdminCars() {
             </div>
 
             {/* Disponibilité */}
-            {editingId && (
-              <label className="admin-checkbox">
+            <label className="admin-checkbox">
 
-                <input
-                  type="checkbox"
-                  name="is_available"
-                  checked={form.is_available}
-                  onChange={handleChange}
-                />
+              <input
+                type="checkbox"
+                name="is_available"
+                checked={form.is_available}
+                onChange={handleChange}
+              />
 
-                Voiture disponible
+              Voiture disponible
 
-              </label>
-            )}
+            </label>
 
             {/* BOUTONS */}
             <div className="admin-buttons">
@@ -492,9 +515,19 @@ function AdminCars() {
 
           <div className="admin-list-header">
 
-            <h2>Liste des voitures</h2>
+            <div>
+              <span className="cars-subtitle">
+                NOTRE FLOTTE
+              </span>
 
-            <span>
+              <h2>Nos voitures</h2>
+
+              <p>
+                Découvrez et gérez tous vos véhicules.
+              </p>
+            </div>
+
+            <span className="cars-count">
               {cars.length} voitures
             </span>
 
@@ -502,100 +535,108 @@ function AdminCars() {
 
           {loading ? (
 
-            <p>Chargement...</p>
+            <p className="admin-empty">
+              Chargement des voitures...
+            </p>
+
+          ) : cars.length === 0 ? (
+
+            <p className="admin-empty">
+              Aucune voiture enregistrée.
+            </p>
 
           ) : (
 
-            <div className="admin-table-wrapper">
+            <div className="cars-grid">
 
-              <table className="admin-table">
+              {cars.map((car) => (
 
-                <thead>
-                  <tr>
-                    <th>Photo</th>
-                    <th>Voiture</th>
-                    <th>Catégorie</th>
-                    <th>Prix / jour</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+                <article
+                  className="car-admin-card"
+                  key={car.id}
+                >
 
-                <tbody>
+                  <div className="car-admin-image">
 
-                  {cars.map((car) => (
+                    {car.image ? (
 
-                    <tr key={car.id}>
+                      <img
+                        src={imageUrl(car.image)}
+                        alt={car.name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
 
-                      {/* PHOTO */}
-                      <td>
+                    ) : (
 
-                        {car.image ? (
+                      <div className="car-placeholder">
+                        Image indisponible
+                      </div>
 
-                          <img
-                            src={imageUrl(car.image)}
-                            alt={car.name}
-                            className="admin-car-image"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
+                    )}
 
-                        ) : (
+                    <span className="car-category">
+                      {car.category}
+                    </span>
 
-                          <div className="admin-no-image">
-                            Sans photo
-                          </div>
+                    <span
+                      className={`car-status ${
+                        car.is_available
+                          ? "available"
+                          : "unavailable"
+                      }`}
+                    >
+                      {car.is_available
+                        ? "Disponible"
+                        : "Indisponible"}
+                    </span>
 
-                        )}
+                  </div>
 
-                      </td>
+                  <div className="car-admin-content">
 
-                      <td>{car.name}</td>
+                    <h3>{car.name}</h3>
 
-                      <td>{car.category}</td>
+                    <div className="car-admin-details">
+                      <span>{car.seats} Places</span>
+                      <span>{car.transmission}</span>
+                      <span>{car.fuel}</span>
+                    </div>
 
-                      <td>
-                        {car.price_per_day} DH
-                      </td>
+                    <div className="car-admin-price">
+                      <strong>
+                        {Number(car.price_per_day).toFixed(0)} DH
+                      </strong>
 
-                      {/* ACTIONS */}
-                      <td>
+                      <span>/ jour</span>
+                    </div>
 
-                        <div className="admin-actions">
+                    <div className="car-admin-actions">
 
-                          <button
-                            type="button"
-                            onClick={() => handleEdit(car)}
-                            className="admin-edit"
-                          >
-                            Modifier
-                          </button>
+                      <button
+                        type="button"
+                        className="car-edit-btn"
+                        onClick={() => handleEdit(car)}
+                      >
+                        Modifier
+                      </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(car.id)}
-                            className="admin-delete"
-                          >
-                            Supprimer
-                          </button>
+                      <button
+                        type="button"
+                        className="car-delete-btn"
+                        onClick={() => handleDelete(car.id)}
+                      >
+                        Supprimer
+                      </button>
 
-                        </div>
+                    </div>
 
-                      </td>
+                  </div>
 
-                    </tr>
+                </article>
 
-                  ))}
-
-                </tbody>
-
-              </table>
-
-              {cars.length === 0 && (
-                <p className="admin-empty">
-                  Aucune voiture enregistrée.
-                </p>
-              )}
+              ))}
 
             </div>
 

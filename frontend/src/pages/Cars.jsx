@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import CarCard from "../components/CarCard";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import api from "../services/api";
+import "./Cars.css";
 
 import {
   faMagnifyingGlass,
@@ -18,10 +19,28 @@ function Cars() {
   const [maxPrice, setMaxPrice] = useState(1000);
   const [sort, setSort] = useState("default");
 
-  // ========================================
-  // RÉCUPÉRER LES VOITURES DEPUIS LARAVEL
-  // ========================================
+  // Background slideshow
+  const [backgroundIndex, setBackgroundIndex] = useState(0);
 
+  // API URL
+  const apiOrigin = api.defaults.baseURL.replace(/\/api\/?$/, "");
+
+  const imageUrl = (path) => {
+    if (!path) return "";
+
+    if (path.startsWith("http")) {
+      return path;
+    }
+
+    return `${apiOrigin}/storage/${path}`;
+  };
+
+  // Images des 4 premières voitures
+  const backgroundCars = cars
+    .filter((car) => car.image)
+    .slice(0, 4);
+
+  // Récupérer les voitures
   useEffect(() => {
     const fetchCars = async () => {
       try {
@@ -30,7 +49,7 @@ function Cars() {
 
         const response = await api.get("/cars");
 
-        const formattedCars = response.data.data.map((car) => ({
+        const formattedCars = (response.data.data || []).map((car) => ({
           ...car,
           image: car.image || null,
           price: Number(car.price_per_day),
@@ -52,10 +71,20 @@ function Cars() {
     fetchCars();
   }, []);
 
-  // ========================================
-  // RECHERCHE ET FILTRAGE
-  // ========================================
+  // Changer le background chaque 2 secondes
+  useEffect(() => {
+    if (backgroundCars.length <= 1) return;
 
+    const interval = setInterval(() => {
+      setBackgroundIndex((prev) =>
+        (prev + 1) % backgroundCars.length
+      );
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [backgroundCars.length]);
+
+  // Recherche et filtrage
   let filteredCars = cars.filter((car) => {
     const matchesName = car.name
       .toLowerCase()
@@ -69,10 +98,7 @@ function Cars() {
     return matchesName && matchesCategory && matchesPrice;
   });
 
-  // ========================================
-  // TRI DES PRIX
-  // ========================================
-
+  // Tri des prix
   if (sort === "ascending") {
     filteredCars.sort((a, b) => a.price - b.price);
   }
@@ -81,29 +107,62 @@ function Cars() {
     filteredCars.sort((a, b) => b.price - a.price);
   }
 
-  // ========================================
-  // AFFICHAGE
-  // ========================================
-
   return (
     <main className="cars-page">
 
-      {/* HEADER */}
+      {/* BACKGROUND SLIDESHOW */}
+      <div className="cars-bg-slideshow">
 
-      <div className="cars-page-header">
-        <span>SOUSS CARS</span>
+        {backgroundCars.map((car, index) => (
+          <div
+            key={car.id}
+            className={`cars-bg-image ${
+              index === backgroundIndex ? "active" : ""
+            }`}
+            style={{
+              backgroundImage: `url("${imageUrl(car.image)}")`,
+            }}
+          />
+        ))}
 
-        <h1>Découvrez nos voitures</h1>
+        <div className="cars-bg-overlay"></div>
 
-        <p>
-          Trouvez la voiture idéale pour vos déplacements à Agadir.
-        </p>
       </div>
+
+      {/* HEADER */}
+     <div className="cars-page-header">
+
+  <div className="header-bg-slideshow">
+    {backgroundCars.map((car, index) => (
+      <div
+        key={car.id}
+        className={`header-bg-image ${
+          index === backgroundIndex ? "active" : ""
+        }`}
+        style={{
+          backgroundImage: `url("${imageUrl(car.image)}")`,
+        }}
+      />
+    ))}
+  </div>
+
+  <div className="header-bg-overlay"></div>
+
+  <div className="header-content">
+    <span>SOUSS CARS</span>
+
+    <h1>Découvrez nos voitures</h1>
+
+    <p>
+      Trouvez la voiture idéale pour vos déplacements à Agadir.
+    </p>
+  </div>
+
+</div>
 
       <section className="cars-catalog">
 
         {/* FILTRES */}
-
         <div className="filters-header">
 
           <h2>
@@ -122,7 +181,6 @@ function Cars() {
         <div className="filters-box">
 
           {/* RECHERCHE */}
-
           <div className="filter-group search-filter">
 
             <label>Rechercher une voiture</label>
@@ -143,7 +201,6 @@ function Cars() {
           </div>
 
           {/* CATÉGORIE */}
-
           <div className="filter-group">
 
             <label>Catégorie</label>
@@ -158,12 +215,12 @@ function Cars() {
               <option value="Berline">Berline</option>
               <option value="Familiale">Familiale</option>
               <option value="SUV">SUV</option>
+              <option value="Utilitaire">Utilitaire</option>
             </select>
 
           </div>
 
           {/* PRIX MAXIMUM */}
-
           <div className="filter-group">
 
             <label>
@@ -182,7 +239,6 @@ function Cars() {
           </div>
 
           {/* TRI */}
-
           <div className="filter-group">
 
             <label>Trier par prix</label>
@@ -201,7 +257,6 @@ function Cars() {
         </div>
 
         {/* LISTE DES VOITURES */}
-
         <div className="cars-grid catalog-grid">
 
           {loading ? (
